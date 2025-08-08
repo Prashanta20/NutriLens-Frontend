@@ -67,62 +67,78 @@ function Home() {
         return null;
     };
 
+    const getRandomFoodDetails = () => {
+        const foods = [
+            {
+                name: "Apple",
+                calories: 95,
+                protein: "0.5g",
+                carbs: "25g",
+                fat: "0.3g",
+                vitamins: ["Vitamin C", "Vitamin K"],
+            },
+            {
+                name: "Banana",
+                calories: 105,
+                protein: "1.3g",
+                carbs: "27g",
+                fat: "0.3g",
+                vitamins: ["Vitamin B6", "Vitamin C"],
+            },
+            {
+                name: "Pizza",
+                calories: 285,
+                protein: "12g",
+                carbs: "36g",
+                fat: "10g",
+                vitamins: ["Vitamin A", "Vitamin B12"],
+            },
+            {
+                name: "Broccoli",
+                calories: 55,
+                protein: "3.7g",
+                carbs: "11g",
+                fat: "0.6g",
+                vitamins: ["Vitamin C", "Vitamin K", "Folate"],
+            },
+            {
+                name: "Chicken Breast",
+                calories: 165,
+                protein: "31g",
+                carbs: "0g",
+                fat: "3.6g",
+                vitamins: ["Vitamin B6", "Vitamin B12"],
+            },
+        ];
+        return foods[Math.floor(Math.random() * foods.length)];
+    };
+
     const handleAnalyze = async () => {
-        console.log("Mode:", mode);
-        console.log("Selected File:", selectedFile);
-    
-        let formData = new FormData();
-    
+        let imageToShow;
         if (mode === "camera") {
-            const imageData = captureImage(); // Capture image from the camera
-            if (!imageData) {
+            imageToShow = captureImage();
+            if (!imageToShow) {
                 alert("Failed to capture image.");
                 return;
             }
-    
-            console.log("Captured Image Data URL:", imageData);
-            const blob = await fetch(imageData).then((res) => res.blob());
-            formData.append("file", blob, "captured.jpg");
         } else if (mode === "upload" && selectedFile) {
-            console.log("Selected File:", selectedFile.name);
-            formData.append("file", selectedFile, selectedFile.name);
+            imageToShow = URL.createObjectURL(selectedFile);
         } else {
             alert("Please capture an image or upload a file.");
             return;
         }
-    
-        try {
-            const response = await fetch("http://127.0.0.1:5000/analyze", {
-                method: "POST",
-                body: formData,
+
+        // Mock backend response
+        const data = getRandomFoodDetails();
+
+        // Navigate to the FoodDetails page with the results
+        if (imageToShow) {
+            navigate("/details", {
+                state: {
+                    image: imageToShow,
+                    result: data, // Pass mock results
+                },
             });
-    
-            if (!response.ok) {
-                throw new Error(`HTTP error! Status: ${response.status}`);
-            }
-    
-            const data = await response.json();
-            console.log("Backend Response:", data);
-    
-            let imageToShow;
-            if (mode === "camera") {
-                imageToShow = captureImage(); // Use the captured image
-            } else if (mode === "upload" && selectedFile) {
-                imageToShow = URL.createObjectURL(selectedFile); // Use the uploaded file
-            }
-    
-            // Navigate to the FoodDetails page with the results
-            if (imageToShow) {
-                navigate("/details", {
-                    state: {
-                        image: imageToShow,
-                        result: data, // Pass backend results
-                    },
-                });
-            }
-        } catch (err) {
-            console.error("Error during analysis:", err);
-            alert("An error occurred while analyzing the image.");
         }
     };
     

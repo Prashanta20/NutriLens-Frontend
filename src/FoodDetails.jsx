@@ -6,10 +6,8 @@ function FoodDetails() {
     const navigate = useNavigate();
     const { image, result } = location.state || {};
 
-    console.log("Received Props:", { image, result });
-
     // Gracefully handle invalid result
-    if (!result || !result.info || !result.info.foods || result.info.foods.length === 0) {
+    if (!result) {
         return (
             <div style={{ textAlign: "center", marginTop: "50px" }}>
                 <h1>Error</h1>
@@ -18,9 +16,6 @@ function FoodDetails() {
             </div>
         );
     }
-
-    // Extract food information
-    const food = result.info.foods[0];
 
     return (
         <div style={{ textAlign: "center", marginTop: "50px" }}>
@@ -36,23 +31,23 @@ function FoodDetails() {
             )}
 
             {/* Display the food name */}
-            <h2 style={{ fontSize: "24px", margin: "20px 0" }}>{food.food_name}</h2>
+            <h2 style={{ fontSize: "24px", margin: "20px 0" }}>{result.name}</h2>
 
             {/* Display food details */}
             <div style={{ textAlign: "left", display: "inline-block" }}>
-                <p><strong>Serving Quantity:</strong> {food.serving_qty}</p>
-                <p><strong>Serving Unit:</strong> {food.serving_unit}</p>
-                <p><strong>Serving Weight (grams):</strong> {food.serving_weight_grams}</p>
-                <p><strong>Calories:</strong> {food.nf_calories}</p>
-                <p><strong>Total Fat:</strong> {food.nf_total_fat} g</p>
-                <p><strong>Protein:</strong> {food.nf_protein} g</p>
-                <p><strong>Total Carbohydrates:</strong> {food.nf_total_carbohydrate} g</p>
+                <p><strong>Calories:</strong> {result.calories}</p>
+                <p><strong>Protein:</strong> {result.protein}</p>
+                <p><strong>Carbohydrates:</strong> {result.carbs}</p>
+                <p><strong>Fat:</strong> {result.fat}</p>
+                <p><strong>Vitamins:</strong> {result.vitamins && result.vitamins.join(", ")}</p>
             </div>
 
             {/* Back button */}
-            <button onClick={() => navigate("/")} style={{ marginTop: "20px" }}>
-                Back to Home
-            </button>
+            <div style={{ marginTop: "40px" }}>
+                <button onClick={() => navigate("/")} style={{ padding: "10px 24px", fontSize: "16px" }}>
+                    Back to Home
+                </button>
+            </div>
         </div>
     );
 }
